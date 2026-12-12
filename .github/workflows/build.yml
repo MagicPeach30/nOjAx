@@ -1,0 +1,24 @@
+name: Build nO jAx
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free up disk space
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache
+
+      - name: Build the ISO
+        run: |
+          docker run --rm --privileged -v "$PWD:/work" debian:trixie bash /work/build-nojax.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nojax-iso
+          path: nojax.iso
+          compression-level: 0
